@@ -1,0 +1,568 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blood / Арбитраж</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--red:#ff2949;--gold:#edff51;--paper:#eef0f6;--low:#9ba3b5;--edge:#292d39;--cyan:#51f3eb}
+body{margin:0;background:radial-gradient(ellipse at 65% 0,#390712,transparent 55%),#07080d;color:var(--paper);font:14px Arial,sans-serif;min-height:100vh}
+main{max-width:1280px;margin:22px auto;padding:0 3%}
+header,article,.card,#player{position:relative;background:#10121a;border:1px solid var(--edge)}
+header{background:radial-gradient(ellipse at 74% 60%,#670018,transparent 54%),linear-gradient(115deg,#100e15,#210610);border-color:#932137;clip-path:polygon(0 0,100% 0,100% calc(100% - 19px),calc(100% - 19px) 100%,0 100%)}
+#night{width:100%;height:164px;display:block}
+.brand{position:absolute;left:4%;top:50%;transform:translateY(-50%)}
+.brand strong{display:block;padding-right:.15em;font:italic 1000 clamp(38px,7vw,84px)/1 Arial,sans-serif;letter-spacing:-.05em;transform:scaleX(1.16);transform-origin:left;background:linear-gradient(#ff6571 8%,#ff0c30 55%,#a90020);background-clip:text;color:transparent;filter:drop-shadow(0 0 16px #fc002e50)}
+h1{margin:8px 0 0;font:600 clamp(10px,1.2vw,14px) monospace;letter-spacing:.22em;text-transform:uppercase}h1:before{content:'/// ';color:var(--gold)}
+.row,.tabs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.right{margin-left:auto}
+.nav{margin:16px 0}.tabs{gap:7px}button,input,select{font:inherit;color:inherit;background:#171a24;border:1px solid #353945;border-radius:3px;padding:9px 14px;cursor:pointer}
+button{font:bold 12px monospace;text-transform:uppercase;letter-spacing:1px}button:hover,button:focus-visible,input:focus-visible,select:focus-visible{border-color:var(--cyan);outline:none}button[aria-pressed=true],#play{background:#e81034;border-color:#ff3655;color:white}
+input{cursor:text;max-width:100%;background:#090b12}input::placeholder{color:#969aae}
+#note{font-size:13px;color:var(--low);flex:1;min-width:190px}#note:before{content:'// ';color:var(--red)}
+#player{padding:10px 14px;gap:18px}#play{min-width:110px}#progress{color:var(--gold);font:bold 14px monospace}
+input[type=range]{appearance:none;flex:1;min-width:75px;cursor:pointer;padding:0;height:5px;border:none;background:linear-gradient(to right,var(--red) var(--fill),#353744 var(--fill));accent-color:var(--red)}
+input[type=range]::-webkit-slider-thumb{appearance:none;background:var(--paper);width:6px;height:18px;box-shadow:0 0 10px var(--red)}
+small,.dim,footer{font-size:13px;color:var(--low)}.green{color:var(--cyan)}.blue{color:var(--gold)}
+section{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0}.card{padding:15px 18px;background:linear-gradient(115deg,#19151f,#10121a)}.card:after{content:'';position:absolute;right:14px;top:15px;width:24px;height:10px;transform:skew(-25deg);background:repeating-linear-gradient(90deg,var(--red) 0 4px,transparent 4px 8px)}.card b{display:block;margin-top:6px;font:700 26px monospace}
+.bar{padding:14px 18px;background:linear-gradient(100deg,#310e1b,transparent 48%)}h2{font-size:15px;letter-spacing:1.6px;text-transform:uppercase;margin:0}h2:before{content:'';display:inline-block;width:4px;height:14px;background:var(--red);margin-right:10px;transform:skew(-14deg)}
+.scroll{overflow:auto;max-height:380px}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left}th,td{padding:12px 18px;border-top:1px solid var(--edge)}th{position:sticky;top:0;background:#0c0e15;color:var(--low);font-size:13px;font-weight:normal}td:first-child{font-weight:bold}.num{text-align:right}#routes tr{cursor:pointer}#routes tr:hover,#routes tr.selected{background:#32121e}#routes tr.selected{box-shadow:inset 4px 0 var(--red)}#routes .green:before{content:'● ';color:var(--red)}#routes .dim:before{content:'× '}
+article+article{margin-top:18px}.empty{text-align:center;padding:32px;color:var(--low)}footer{margin:22px 0 32px;line-height:1.7}[hidden]{display:none!important}
+@media(max-width:960px){section{grid-template-columns:1fr 1fr}.card{padding-block:8px}.nav .right{display:none}}
+@media(max-width:680px){main{margin:10px auto}#night{height:135px}h1{letter-spacing:1px}#note{flex-basis:100%}.card{padding:10px}.card:after{display:none}.card b{font-size:21px}.card small{font-size:12px}.bar{padding:12px}.bar .right{margin:0}td,th{padding:10px}#player{gap:9px;padding:8px}#play{min-width:85px;padding:7px}section{gap:9px}.row{gap:9px}}
+#market .scroll{scrollbar-gutter:stable}
+#market table{border-collapse:separate;border-spacing:0;table-layout:fixed;min-width:1100px}
+#market th,#market td{padding-inline:7px;overflow:hidden;text-overflow:ellipsis}
+#market td{padding-block:6px;font-size:14px;line-height:18px}
+#market th:nth-child(1){width:15%}
+#market th:nth-child(2){width:8%}
+#market th:nth-child(3),#market th:nth-child(4),#market th:nth-child(5){width:10.5%}
+#market th:nth-child(6){width:12%}
+#market th:nth-child(7){width:13%}
+#market th:nth-child(8){width:10.5%}
+#market th:nth-child(9){width:10%}
+#market th:last-child{white-space:normal}
+#market #books canvas{width:112px;height:28px;max-width:100%}
+#books small{display:block;font-size:12px}
+#books canvas{vertical-align:middle;}
+#books td:first-child{color:var(--gold)}
+#books td{font-variant-numeric:tabular-nums;height:60px}
+#books tr:hover{background:#32121e}
+#live:before{content:'● ';color:var(--cyan)}
+#venues{padding:0 12px 12px}#venues button{font-size:12px;padding:7px 10px;white-space:nowrap}
+#venues button:not(:first-child){width:166px}
+#fundingStatus{display:inline-block;min-width:18ch}
+#clock{min-width:24ch;text-align:right}
+#note{min-height:20px}
+@media(max-width:680px){#venues{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#venues button:not(:first-child){width:100%;padding-inline:1px;letter-spacing:0;font-size:11px}}
+#contract{font:inherit;background:#090b12;color:var(--paper);border:2px solid var(--edge);padding:6px}
+#market .scroll{height:62vh;overflow-anchor:none}#books td{white-space:nowrap}#books td:nth-child(2){color:var(--low)}
+#market th{z-index:1}#books tr:not([hidden]):hover{background:#32121e}
+#pager{padding:0 12px 12px;font-size:13px}#pager a{color:var(--gold)}button:disabled{opacity:.4;cursor:default}#multi{accent-color:var(--red)}
+</style>
+<main><header><canvas id="night" aria-label="BLOOD"></canvas><div class="brand"><strong aria-hidden="true">BLOOD</strong><h1>Арбитражные связки</h1></div></header>
+<div class="row nav"><div class="tabs"><button id="live">LIVE</button><button id="demo" aria-pressed="true">Демо</button><button id="journal" aria-pressed="false">Журнал</button></div><div id="note" role="status">Загрузка…</div><span class="right dim" id="clock"></span></div>
+<div class="row" id="player"><button id="play">▶ Пуск</button><input id="step" type="range" min="1" max="5" value="3" aria-label="Шаг демонстрации"><span id="progress"></span></div>
+<div id="market" hidden>
+<article><div class="row bar"><h2>Фьючерсы</h2><input type="search" id="contract" aria-label="Контракт" placeholder="Поиск по тикеру"><label><input id="multi" type="checkbox"> 2+ биржи</label><small class="right">USDⓈ-M · Цены в USDT · <span id="fundingStatus"></span></small></div>
+<div class="tabs" id="venues"></div>
+<div class="row" id="pager"><span id="pages"></span><small class="right" id="updated"></small><a href="./contracts.csv" download>↓ CSV</a></div><div class="scroll"><table><thead><tr><th>Контракт</th><th>Биржа</th><th class="num">Bid</th><th class="num">Ask</th><th class="num">Разница</th><th class="num">Динамика</th><th class="num">Тик UTC</th><th class="num">Фандинг</th><th class="num">Начисление UTC</th></tr></thead><tbody id="books"></tbody></table></div></article>
+<footer>Ставка может измениться до начисления. Отсчёт по времени каждой биржи. Bid и Ask одной биржи, не межбиржевой арбитраж. График показывает середину между Bid и Ask. ◷ Приглушённая цена старше 5 с или из снимка. Прямое подключение к биржам во вкладке. При закрытии сбор прекращается.</footer>
+</div><div id="tracker">
+<section><div class="card"><small>Активные</small><b class="green" id="active">0</b></div><div class="card"><small>Закрытые</small><b id="closed">0</b></div><div class="card"><small>Макс. активный вход</small><b class="blue" id="best">—</b></div><div class="card"><small>События</small><b id="count">0</b></div></section>
+<article><div class="row bar"><h2>Маршруты</h2><button id="only" aria-pressed="false">Только активные</button><input id="search" type="search" placeholder="Тикер или биржа" class="right" aria-label="Поиск"></div>
+<div class="scroll"><table><thead><tr><th>Тикер</th><th>Покупка → Продажа</th><th>Статус</th><th class="num">При открытии</th><th class="num">Вход</th><th class="num">Выход</th><th class="num">Возраст</th></tr></thead><tbody id="routes"></tbody></table><div class="empty" id="empty">Нет подходящих связок</div></div></article>
+<article><div class="row bar"><h2>История связки</h2><span id="focus" class="green"></span><small class="right">Выберите строку в таблице</small></div><div class="scroll"><table><thead><tr><th>Время</th><th>Событие</th><th class="num">Вход</th><th class="num">Выход</th><th class="num">Возраст</th></tr></thead><tbody id="history"></tbody></table></div></article>
+<footer>Демо: VWAP $100 · Журнал: BBO текущей вкладки · Вход от 2,5% в течение 5 с · Закрытие ниже 0,5% · Спред не равен прибыли. Возраст на момент события.</footer></div></main>
+<script>
+// A bundle of luminous filaments converges on the drop.
+function paint(){
+ const canvas=document.querySelector('#night'),g=canvas.getContext('2d')
+ const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio,2)
+ canvas.width=w*d;canvas.height=h*d;g.scale(d,d)
+ const x=w*.76,y=h/2,r=Math.min(54,w*.113)
+ let seed=315
+ const random=()=> (seed=seed*16807%2147483647)/2147483647
+ const glow=g.createLinearGradient(w*.36,0,w,0)
+ glow.addColorStop(0,'#ff002200');glow.addColorStop(.55,'#ff073a');glow.addColorStop(.8,'#ff5060');glow.addColorStop(1,'#e90028')
+ g.strokeStyle=glow;g.fillStyle=glow;g.globalCompositeOperation='lighter'
+ for(let i=0;i<145;i++){
+  const t=i/145,offset=(random()-.5)*16
+  g.globalAlpha=.04+random()*.32;g.lineWidth=.25+random()*.85
+  g.beginPath();g.moveTo(w*.36,h*(1.3-t*1.6))
+  g.bezierCurveTo(w*.55,h*(t*2-1),w*.58,h*(1.7-t),x,y+offset)
+  g.bezierCurveTo(w*.85,h*(t-.35),w*.9,h*(t+.5),w,h*(1.1-t*1.5));g.stroke()
+ }
+ for(let i=0;i<650;i++){
+  g.globalAlpha=random();g.beginPath();g.arc(w*(.36+.64*random()),h*random(),random()**4*1.9+.2,0,Math.PI*2);g.fill()
+ }
+ g.globalCompositeOperation='source-over';g.globalAlpha=1;g.translate(x,y);g.scale(r/54,r/54)
+ g.fillStyle='#14030dfa';g.strokeStyle='#ff3356';g.lineWidth=1
+ g.beginPath();g.arc(0,0,54,0,2*Math.PI);g.fill();g.stroke()
+ g.setLineDash([1,4]);g.beginPath();g.arc(0,0,62,0,2*Math.PI);g.stroke();g.setLineDash([])
+ g.strokeStyle='#51f3eb';g.lineWidth=3
+ for(const a of [-.9,2.24]){g.beginPath();g.arc(0,0,58,a,a+.31);g.stroke()}
+ const blood=g.createRadialGradient(-12,-5,2,0,5,33)
+ blood.addColorStop(0,'#ff99a0');blood.addColorStop(.38,'#ff1636');blood.addColorStop(.84,'#970019');blood.addColorStop(1,'#ff2846')
+ g.shadowColor='#ff002b';g.shadowBlur=18*d;g.fillStyle=blood
+ g.beginPath();g.moveTo(0,-39);g.bezierCurveTo(6,-22,25,-8,25,10);g.bezierCurveTo(25,44,-25,44,-25,10);g.bezierCurveTo(-25,-8,-6,-22,0,-39);g.fill()
+}
+paint();window.addEventListener('resize',paint)
+</script>
+
+<style>
+#pairs form{padding:12px 16px;gap:10px;align-items:end}
+#pairs label{display:grid;gap:5px;font-size:12px;color:var(--low)}
+#pairs :is(select,input){padding:8px;color:var(--paper);font-size:14px;min-width:0;width:100%}
+#pairs label{flex:1 1 98px}#pairs label:first-of-type,#pairs label:last-of-type{flex-basis:150px}
+html{scrollbar-gutter:stable}
+#live,#demo,#journal{scroll-margin-top:360px}
+#market .scroll,#pairs .scroll,#tracker .scroll{height:auto;max-height:none;overflow:visible;overflow-anchor:none}
+#market table,#pairs table{min-width:0}
+#market{--step:60px}#pairs{--step:56px}
+#tracker th{z-index:1}
+#pairs th{white-space:normal}
+#tracker td,#tracker th{padding-inline:10px}
+@media(max-width:1180px){
+ #market,#pairs{--step:192px}
+ .scroll :is(table,tbody,tr,td){display:block;width:100%;min-width:0}
+ .scroll thead{display:none}
+ .scroll tr:not(:has([colspan])){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:64px;box-shadow:inset 0 2px #612035}
+ #market #books td:not([colspan]),#pairs #pairRows td:not([colspan]),#tracker td{width:auto;height:auto;text-align:left;padding:5px 8px;line-height:16px;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+ .scroll td[data-label]::before{content:attr(data-label);display:block;color:var(--low);font:11px/16px Arial;overflow:hidden;text-overflow:ellipsis}
+ #pairs td button{padding:0;font-size:13px;letter-spacing:0}
+ #tracker td{white-space:normal;overflow-wrap:anywhere}
+ #market #books canvas{height:25px}
+}
+@media(max-width:470px){
+ #market,#pairs{--step:320px}
+ .scroll tr:not(:has([colspan])){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .scroll tr td:last-child:not([colspan]){grid-column:span 2}
+ .row>*{min-width:0;max-width:100%}
+ #venues button:not(:first-child){font-size:10px}
+}
+#pairs table{table-layout:fixed;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+#pairs td,#pairs th{padding:6px 9px;overflow:hidden;text-overflow:ellipsis;text-align:right}
+#pairs td{height:56px}#pairs th{height:38px;z-index:1}
+#pairs :is(td,th):first-child{text-align:left;width:16%}#pairs th:nth-child(2),#pairs th:nth-child(3){width:14%}
+#pairs small{display:block;font-size:12px;margin-top:3px}#pairs tr:hover{background:#32121e}
+#pairs td button{border:none;background:none;padding:0;color:var(--gold);max-width:100%;overflow:hidden;text-overflow:ellipsis;text-transform:none}
+#pairs .loss{color:#ff6571}#pairs .summary{padding:8px 16px 14px}#pairs footer{margin:12px 0}
+</style>
+<div id="pairs" hidden>
+<article>
+<div class="row bar"><h2>Межбиржевые спреды</h2><div class="tabs right"><button id="coins">По монетам</button><button id="directions">Все связки</button></div></div>
+<form id="criteria" class="row" autocomplete="off">
+<input type="hidden" name="major" value="">
+<label>Монета<input name="ticker" type="search" placeholder="BTC, ETH…" maxlength="120"></label>
+<label>Покупка<select name="buy"><option value="">Все биржи</option></select></label>
+<label>Продажа<select name="sell"><option value="">Все биржи</option></select></label>
+<label>Вход от, %<input type="number" step="any" name="minEntry" placeholder="Любой"></label>
+<label>Вход до, %<input type="number" step="any" name="maxEntry" placeholder="Любой"></label>
+<label>Выход до, %<input type="number" step="any" name="maxExit" placeholder="Любой"></label>
+<label>Свежесть<select name="ttl"><option value="1">1 с</option><option value="3">3 с</option><option value="5" selected>5 с</option><option value="10">10 с</option></select></label>
+<label>Состояние<select name="phase"><option value="">Все</option><option>Сходятся</option><option>Расходятся</option><option>Активна</option><option>Закрыта</option></select></label>
+<label>Сортировка<select name="sort"><option value="entry">Вход ↓</option><option value="change">Схождение ↓</option><option value="exit">Выход ↑</option><option value="symbol">Монета А–Я</option></select></label>
+<button type="reset">Сбросить</button>
+</form>
+<div class="tabs summary" id="majorList" aria-label="Мажоры на пяти биржах"></div>
+<div class="row summary"><span id="pairCount" class="green" role="status"></span><button hidden id="backCoins">← Назад</button><small id="storageNote" class="right">Настройки сохраняются в браузере</small></div>
+<div class="scroll" id="pairScroll"><table><thead><tr><th>Монета</th><th>Покупка · Ask</th><th>Продажа · Bid</th><th>Δ USDT</th><th>Вход</th><th>Выход</th><th title="Уменьшение модуля спреда выхода за 5 секунд">Сход. 5 с, п.п.</th><th>При открытии</th><th>Статус</th></tr></thead><tbody id="pairRows"></tbody></table></div>
+</article>
+<footer>Нажмите на монету, чтобы увидеть все её направления. Вход = (Bid продажи / Ask покупки − 1) × 100 %. Выход = (Ask продажи / Bid покупки − 1) × 100 %. Схождение — уменьшение абсолютного спреда выхода за 5 с, в процентных пунктах. Плюс означает сближение.<br>Оценка по лучшим ценам, не VWAP на $100 и не прибыль. Без глубины, комиссий и фандинга. Вкладка отслеживает вход 2,5–100 % в течение 5 с и закрытие при выходе строго ниже 0,5 %. При разрыве данных наблюдение начинается заново.</footer>
+</div>
+<script>let kernel;
+async function boot(){
+ const response=await fetch('./blood.wasm')
+ const {instance}=await WebAssembly.instantiate(await response.arrayBuffer())
+ kernel=instance.exports;kernel.__wasm_call_ctors?.()
+ if(kernel.spread(100,103)!==3||kernel.phase(3,4,0,5000)!==2)throw Error('WASM self-check')
+
+const $=id=>document.getElementById(id),put=(id,v)=>$(id).textContent=v
+const pct=v=>v==null?'—':v.toFixed(2).replace('.',',')+'%', age=v=>v<60000?(v/1000).toFixed(1)+' с':Math.floor(v/3600000)+' ч '+Math.floor(v/60000)%60+' мин'
+const label={DETECTED:'Появление',ACTIVE:'Обновление',CLOSED:'Закрытие'},key=e=>JSON.stringify([e.route.symbol,e.route.buy,e.route.sell,e.detected_ms]),route=e=>e.route.buy+' → '+e.route.sell
+let mode='demo',events=[],selected='',only=false,timer=null,revision=0
+function row(id,values,numeric){const tr=$(id).insertRow();values.forEach((v,i)=>{const td=tr.insertCell();td.textContent=v;if(i>=numeric)td.className='num'});return tr}
+function render(){
+ $('step').style.setProperty('--fill',100*(+$('step').value-1)/Math.max(1,$('step').max-1)+'%')
+ const data=mode==='demo'?events.slice(0,+$('step').value):events
+ put('progress',data.length+' / '+events.length)
+ const latest=new Map();for(const e of data) latest.set(key(e),e)
+ const all=[...latest.values()].sort((a,b)=>b.at_ms-a.at_ms),active=all.filter(e=>e.kind!=='CLOSED'),spreads=active.map(e=>e.entry_pct).filter(Number.isFinite)
+ put('active',active.length);put('closed',all.length-active.length);put('best',spreads.length?pct(Math.max(...spreads)):'—');put('count',data.length)
+ const query=$('search').value.toLowerCase().trim(),rows=(only?active:all).filter(e=>(e.route.symbol+' '+route(e)).toLowerCase().includes(query))
+ if(!rows.some(e=>key(e)===selected))selected=rows.length?key(rows[0]):''
+ $('empty').hidden=rows.length>0;$('routes').replaceChildren();$('history').replaceChildren();put('focus','')
+ for(const e of rows){const closed=e.kind==='CLOSED',tr=row('routes',[e.route.symbol,route(e),closed?'Закрыта':'Активна',pct(e.initial_pct),pct(e.entry_pct),pct(e.exit_pct),age(e.age_ms)],3)
+ tr.cells[2].className=closed?'dim':'green';tr.tabIndex=0;tr.onclick=()=>{selected=key(e);render()};tr.onkeydown=ev=>{if(ev.key==='Enter')tr.click()}
+ if(key(e)===selected){tr.className='selected';put('focus',e.route.symbol+' · '+route(e))}}
+ for(const e of data.slice().reverse())if(key(e)===selected){const time=mode==='demo'?'+'+age(e.at_ms):new Date(e.at_ms).toLocaleString('ru-RU');const tr=row('history',[time,label[e.kind],pct(e.entry_pct),pct(e.exit_pct),age(e.age_ms)],2);tr.cells[1].className=e.kind==='DETECTED'?'green':e.kind==='ACTIVE'?'blue':'dim'}
+}
+function pause(){clearInterval(timer);timer=null;put('play','▶ Пуск')}
+$('play').onclick=()=>{if(timer)return pause();if(+$('step').value>=events.length)$('step').value=1;render();put('play','Ⅱ Пауза');timer=setInterval(()=>{$('step').stepUp();render();if(+$('step').value>=events.length)pause()},1200)}
+$('step').oninput=()=>{pause();render()};$('only').onclick=()=>{only=!only;$('only').setAttribute('aria-pressed',only);render()};$('search').oninput=render
+async function load(){const id=++revision;try{const result=mode==='journal'?{events:signals.slice()}:await (await fetch('./demo.json')).json();if(id!==revision)return
+ events=result.events;put('clock',mode==='demo'?'Пример · XYZ':'Проверено '+new Date().toLocaleTimeString('ru-RU'))
+ if(mode==='demo'){$('step').max=events.length;$('step').value=Math.min(3,events.length);put('note','Демонстрация на тестовых стаканах. Биржи не подключены.')}
+ else put('note',(result.missing?'Журнал пока не создан. Направьте вывод screeners track в events.jsonl.':'events.jsonl · Проверка каждые 2 с')+(result.partial?' · Показан только конец журнала':'')+(result.skipped?' · Пропущено строк: '+result.skipped:''));render()
+ }catch{if(id===revision)put('note','Нет связи с локальной панелью. Данные не обновляются.')}}
+// Market data is independent of the offline tracker and journal.
+const majors=['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT','XRPUSDT','DOGEUSDT']
+const venues=['Binance','Bybit','Bitget','Gate','Aster']
+const scroller=$('market').querySelector('.scroll'),books=new Map(),buttons=new Map()
+let catalog,source,venueFilter='Все',filtered=[],visible=[],start=-1,lastFrame=0
+function showPage(){
+ if(!catalog||mode!=='live')return
+ const query=$('contract').value.trim().toUpperCase()
+ const rank=s=>s.toUpperCase()===query||s.toUpperCase()===query+'USDT'?-1:majors.includes(s)?majors.indexOf(s):majors.length
+ filtered=[]
+ const matches=Object.keys(catalog).filter(s=>s.toUpperCase().includes(query)&&
+  (venueFilter==='Все'||catalog[s][venueFilter])&&(!$('multi').checked||Object.keys(catalog[s]).length>=2))
+ matches.sort((a,b)=>rank(a)-rank(b))
+ for(const s of matches)for(const v of venues){
+  if(catalog[s][v]&&(venueFilter==='Все'||venueFilter===v))filtered.push({symbol:s,venue:v,key:v+':'+s})
+ }
+ for(const [name,b] of buttons)b.setAttribute('aria-pressed',name===venueFilter)
+ put('pages',`Тикеры: ${matches.length} · Контракты: ${filtered.length}`)
+ scroller.scrollTop=0;start=-1;renderWindow()
+}
+function spacer(height){
+ if(!height)return
+ const cell=$('books').insertRow().insertCell()
+ cell.colSpan=9;cell.style.cssText=`padding:0;border:0;height:${height}px`
+}
+function renderWindow(){
+ const next=Math.max(0,Math.floor(scroller.scrollTop/60)-3)
+ if(start===next)return
+ start=next
+ const end=Math.min(filtered.length,start+Math.ceil(scroller.clientHeight/60)+10)
+ for(const old of visible){old.tr=null;old.chart=null}
+ visible=filtered.slice(start,end);$('books').replaceChildren();spacer(start*60)
+ for(const b of visible){
+  const tr=row('books',[b.symbol,b.venue,'—','—','—','','—','—','—'],2)
+  tr.cells[0].title=b.symbol
+  const chart=document.createElement('canvas');chart.width=112;chart.height=28
+  tr.cells[5].append(chart);b.tr=tr;b.chart=chart;b.points??=[];b.chartAt=0;b.lastQ=null;b.lastF=''
+  if(b.points.length)spark(chart,b.points)
+ }
+ spacer((filtered.length-end)*60)
+ drawBooks()
+}
+scroller.onscroll=renderWindow
+window.addEventListener('resize',()=>{if(mode==='live'){start=-1;renderWindow()}})
+$('contract').oninput=showPage;$('multi').onchange=showPage
+for(const name of ['Все',...venues]){
+ const b=document.createElement('button');b.textContent=name
+ b.onclick=()=>{venueFilter=name;showPage()};buttons.set(name,b);$('venues').append(b)
+}
+async function loadCatalog(){
+ const id=revision
+ try{
+  const res=await fetch('./contracts.json');if(!res.ok)throw Error()
+  const data=await res.json();if(id!==revision)return
+  catalog=data.symbols
+  put('updated',`Каталог: ${data.utc.slice(0,16).replace('T',' ')} UTC`)
+  showPage();startStream()
+ }catch{if(id===revision)put('note','Не удалось загрузить каталог бирж.')}
+}
+// Workers own their sockets. Only merged rows reach the UI once per frame.
+const signals=[]
+function remember(r,kind,now){
+ signals.push({kind,route:{symbol:r.symbol,buy:r.buy,sell:r.sell},at_ms:now,
+  detected_ms:r.open,age_ms:now-r.open,initial_pct:r.initial,entry_pct:r.entry,exit_pct:r.exit})
+ if(signals.length>1000)signals.shift()
+}
+function startStream(){
+ const workers=[],coverage={},dirty=new Map()
+ let tick=0,total=0,stopped=false
+ for(const venue of venues){
+  const listed=Object.values(catalog).filter(m=>m[venue]).length
+  coverage[venue]={listed,fresh:0,funding:0}
+  const worker=new Worker('./worker.js')
+  workers.push(worker)
+  worker.onmessage=({data})=>{
+   if(stopped)return
+   total+=data.received||0
+   for(const u of data.updates){
+    const key=venue+':'+u.s
+    const r=dirty.get(key)||books.get(key)||{key,venue}
+    if('q' in u&&(!u.q||u.q[3]||!r.q))r.q=u.q
+    if('f' in u)r.f=u.f
+    dirty.set(key,r)
+   }
+  }
+  worker.postMessage({venue,catalog})
+ }
+ function flush(){
+  const now=Date.now()
+  for(const [key,r] of dirty)books.set(key,r)
+  if(dirty.size)lastFrame=now
+  dirty.clear()
+  if(now-tick>=500){
+   tick=now
+   for(const c of Object.values(coverage))c.fresh=c.funding=0
+   for(const r of books.values()){
+    const c=coverage[r.venue]
+    if(r.q&&now-r.q[3]<=5000)c.fresh++
+    if(r.f&&now-r.f[3]<=60000)c.funding++
+   }
+   let active=0,quotes=0,rates=0,n=0
+   for(const v of venues){
+    const c=coverage[v];quotes+=c.fresh;rates+=c.funding;n+=c.listed
+    if(c.fresh)active++
+    buttons.get(v).textContent=`${v} ${c.fresh}/${c.listed}`
+   }
+   put('note',`WASM · Биржи ${active}/${venues.length} · Свежие цены ${quotes}/${n}`)
+   put('fundingStatus',`Фандинг ${rates}/${n}`);put('clock',total.toLocaleString('ru-RU')+' обновлений')
+  }
+  if(!document.hidden&&!$('market').hidden)drawBooks()
+ }
+ const interval=setInterval(flush,16)
+ source={close(){stopped=true;clearInterval(interval);for(const worker of workers)worker.terminate()}}
+}
+function stopFeeds(){
+ source?.close();source=null;lastFrame=0;books.clear();visible=[]
+}
+function drawBooks(){
+ const now=Date.now()
+ for(const b of visible){
+  const r=books.get(b.key),c=b.tr.cells,q=r?.q,f=r?.f
+  const stale=!q||now-q[3]>5000||now-lastFrame>2000
+  if(q&&(b.lastQ!==q[2]||b.stale!==stale)){
+   b.lastQ=q[2];b.stale=stale
+   const [bid,ask,time]=q,mid=(+bid + +ask)/2,delta=mid-(b.points.at(-1)??mid)
+   if(!stale&&(!b.chartAt||now-b.chartAt>=100)){b.chartAt=now;b.points.push(mid);if(b.points.length>56)b.points.shift();spark(b.chart,b.points)}
+   if(c[2].textContent!==bid)c[2].textContent=bid
+   if(c[3].textContent!==ask)c[3].textContent=ask
+   c[2].style.color=c[3].style.color=stale?'':delta>0?'#ffe16a':delta<0?'#ff5064':''
+   c[4].textContent=(ask-bid).toFixed(Math.max(...[ask,bid].map(p=>p.split('.')[1]?.length||0)))
+   c[6].textContent=(stale?'◷ ':'')+new Date(time).toISOString().slice(11,23)
+   for(const i of [2,3,4,5,6])c[i].style.opacity=stale?'0.48':'1'
+  }
+  const sec=f?Math.ceil((f[1]-f[2]-(now-f[3]))/1000):0
+  if(sec<=0||now-lastFrame>2000||now-f[3]>60000){
+   if(b.lastF){c[7].textContent=c[8].textContent='—';b.lastF=''}
+   continue
+  }
+  const token=f[0]+':'+f[1]+':'+sec
+  if(token===b.lastF)continue
+  b.lastF=token
+  c[7].textContent=(f[0]>0?'+':'')+(100*f[0]).toFixed(6).replace('.',',')+'%'
+  c[7].className='num '+(f[0]<0?'green':f[0]>0?'blue':'')
+  const iso=new Date(f[1]).toISOString()
+  c[8].textContent=`${iso.slice(8,10)}.${iso.slice(5,7)} ${iso.slice(11,16)}`
+  const sub=document.createElement('small');sub.textContent='через '+[Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].map(n=>String(n).padStart(2,'0')).join(':');c[8].append(sub)
+ }
+}
+function spark(canvas,points){
+ const ctx=canvas.getContext('2d'),min=Math.min(...points),max=Math.max(...points)
+ ctx.clearRect(0,0,112,28)
+ ctx.fillStyle=points.at(-1)>=points[0]?'#51f3eb':'#ff4053'
+ let last=14
+ points.forEach((v,i)=>{
+  const y=max===min?14:Math.round(25-23*(v-min)/(max-min))
+  ctx.fillRect(112-2*(points.length-i),i?Math.min(last,y):y,2,i?Math.abs(last-y)+2:2)
+  last=y
+ })
+}
+const tabs=['demo','journal','live']
+function switchMode(name){
+ pause();stopFeeds();revision++;mode=name;events=[];selected=''
+ $('player').hidden=mode!=='demo';$('tracker').hidden=mode==='live';$('market').hidden=mode!=='live'
+ for(const n of tabs)$(n).setAttribute('aria-pressed',n===mode)
+ put('note','Загрузка…');put('clock','')
+ if(mode==='live'){loadCatalog()}
+ else{render();load()}
+}
+for(const name of tabs)$(name).onclick=()=>{
+ if(mode!==name){history.replaceState(null,'','#'+name);switchMode(name)}
+}
+const initial=location.hash.slice(1)||'spreads'
+switchMode(tabs.includes(initial)?initial:'demo')
+setInterval(()=>{if(mode==='journal'&&!document.hidden)load()},2000)
+
+;
+(()=>{
+ // Both virtual lists share the document viewport. Only spacer rows carry offscreen height.
+ function viewport(container,count){
+  const step=parseFloat(getComputedStyle(container).getPropertyValue('--step'))
+  const offset=-container.getBoundingClientRect().top
+  const begin=Math.min(count,Math.max(0,Math.floor(offset/step)-3))
+  return {step,begin,end:Math.min(count,begin+Math.ceil(innerHeight/step)+9)}
+ }
+ const labels=new Map()
+ for(const body of document.querySelectorAll('.scroll tbody')){
+  const names=Array.from(body.closest('table').querySelectorAll('th'),th=>th.textContent)
+  labels.set(body.id,names)
+  for(const tr of body.rows)labelCells(tr,names)
+ }
+ function labelCells(tr,names){
+  if(tr.cells.length>1)Array.from(tr.cells).forEach((td,i)=>td.dataset.label=names[i])
+ }
+ const insert=row
+ row=function(id,values,numeric){
+  const tr=insert(id,values,numeric)
+  if(labels.has(id))labelCells(tr,labels.get(id))
+  return tr
+ }
+ renderWindow=function(){
+  if($('market').hidden)return
+  const {step,begin,end}=viewport(scroller,filtered.length)
+  if(start===begin)return
+  start=begin
+  for(const b of visible){b.tr=null;b.chart=null}
+  visible=filtered.slice(begin,end);$('books').replaceChildren();spacer(begin*step)
+  for(const b of visible){
+   const tr=row('books',[b.symbol,b.venue,'—','—','—','','—','—','—'],2)
+   tr.cells[0].title=b.symbol
+   const chart=document.createElement('canvas');chart.width=112;chart.height=28
+   tr.cells[5].append(chart);Object.assign(b,{tr,chart,chartAt:0,lastQ:null,lastF:''});b.points??=[]
+   if(b.points.length)spark(chart,b.points)
+  }
+  spacer((filtered.length-end)*step);drawBooks()
+ }
+ scroller.onscroll=null
+ const panel=$('pairs'),form=$('criteria'),fields=form.elements,box=$('pairScroll')
+ const tab=document.createElement('button');tab.textContent='Арбитраж';tab.id='arbitrage';$('live').after(tab)
+ $('market').before(panel)
+ for(const field of [fields.buy,fields.sell])for(const v of venues)field.add(new Option(v,v))
+ const storageKey='blood.spreads.v1'
+ let all=false,focus='',settings,rows=[],routesCache=[],loaded=null,last=0,rankAt=0,ranking=new Map()
+ function storageError(){put('storageNote','Хранилище недоступно · настройки временные')}
+ try{
+  const saved=JSON.parse(localStorage.getItem(storageKey)||'{}')
+  all=saved.all===true
+  for(const el of fields)if(el.name&&typeof saved[el.name]==='string'){
+   const old=el.value;el.value=saved[el.name];if(el.selectedIndex===-1)el.value=old
+  }
+ }catch{storageError()}
+ const common=new Set()
+ function buildMajors(){
+  common.clear()
+  for(const coin of ['BTC','ETH','SOL','BNB','XRP','DOGE','ADA','LINK','AVAX','LTC']){
+   const symbol=coin+'USDT',listed=catalog[symbol]
+   if(venues.every(v=>listed?.[v]===(v==='Gate'?coin+'_USDT':symbol)))common.add(symbol)
+  }
+  const list=$('majorList');list.replaceChildren();list.hidden=!common.size
+  for(const value of ['', '*', ...common]){
+   const b=document.createElement('button');b.value=value
+   b.textContent=value==='*'?`Мажоры · ${common.size}`:value.slice(0,-4)||'Все монеты'
+   b.onclick=()=>{fields.major.value=value;fields.ticker.value='';focus='';configure()}
+   list.append(b)
+  }
+  if(settings.major!=='*'&&!common.has(settings.major))settings.major=fields.major.value=''
+  markMajor()
+ }
+ function markMajor(){
+  for(const b of $('majorList').children)b.setAttribute('aria-pressed',!settings.ticker&&b.value===settings.major)
+ }
+ function configure(save=true){
+  settings=Object.fromEntries(new FormData(form));settings.all=all;markMajor()
+  if(save)try{localStorage.setItem(storageKey,JSON.stringify(settings))}catch{storageError()}
+  settings.tokens=settings.ticker.trim().toUpperCase().split(/[\s,]+/).filter(Boolean)
+  for(const k of ['minEntry','maxEntry','maxExit'])settings[k]=settings[k]===''?(k==='minEntry'?-Infinity:Infinity):Number(settings[k])
+  $('coins').setAttribute('aria-pressed',!all&&!focus);$('directions').setAttribute('aria-pressed',all||!!focus)
+  $('backCoins').hidden=!focus;if(!panel.hidden&&box.getBoundingClientRect().top<0)panel.scrollIntoView();rankAt=0;refresh()
+ }
+ form.oninput=e=>{if(e.target===fields.ticker)fields.major.value='';focus='';configure()};form.onsubmit=e=>e.preventDefault()
+ form.onreset=()=>{fields.major.value='';all=false;focus='';try{localStorage.removeItem(storageKey)}catch{storageError()}queueMicrotask(()=>configure(false))}
+ $('coins').onclick=()=>{all=false;focus='';configure()};$('directions').onclick=()=>{all=true;focus='';configure()}
+ $('backCoins').onclick=()=>{focus='';configure(false)}
+ function build(){
+  loaded=catalog;routesCache=[];buildMajors()
+  for(const [symbol,listed] of Object.entries(catalog)){
+   const vs=Object.keys(listed)
+   for(const buy of vs)for(const sell of vs)if(buy!==sell)routesCache.push({symbol,buy,sell,a:buy+':'+symbol,b:sell+':'+symbol})
+  }
+ }
+ function observe(r,a,b,now){
+  r.ask=a[1];r.bid=b[0];r.delta=b[0]-a[1];r.entry=kernel.spread(+a[1],+b[0]);r.exit=kernel.spread(+a[0],+b[1])
+  if(!r.valid){r.history=[];r.pending=0;r.open=0;r.closed=0;r.initial=null}
+  r.valid=true
+  const h=r.history
+  if(!h.length||now-h.at(-1)[0]>=200)h.push([now,Math.abs(r.exit)])
+  while(h.length>1&&h[1][0]<=now-5000)h.shift()
+  r.change=h[0][0]<=now-5000?h[0][1]-Math.abs(r.exit):null
+  const stamp=Math.max(a[3],b[3])
+  const elapsed=r.pending&&stamp>r.firstTick?now-r.pending:0
+  const state=kernel.phase(r.entry,r.exit,+!!r.open,elapsed)
+  if(state===3){remember(r,'CLOSED',now);r.closed=now;r.open=0}
+  if(state===0)r.pending=0
+  if(state===1&&!r.pending){r.pending=now;r.firstTick=stamp}
+  if(state===2&&!r.open){r.open=now;r.initial=r.entry;r.pending=r.closed=0;remember(r,'DETECTED',now)}
+  r.phase=r.open?'Активна':r.pending?'Проверка':r.closed?'Закрыта':'Наблюдение'
+  r.age=r.open?now-r.open:r.pending?now-r.pending:r.closed?now-r.closed:null
+ }
+ function compare(a,b){
+  const sort=settings.sort
+  if(sort==='symbol'&&a.symbol!==b.symbol)return a.symbol.localeCompare(b.symbol)
+  if(sort==='exit')return a.exit-b.exit
+  if(sort==='change')return (b.change??-Infinity)-(a.change??-Infinity)||b.entry-a.entry
+  return b.entry-a.entry
+ }
+ function refresh(){
+  if(panel.hidden||document.hidden||!catalog)return
+  if(loaded!==catalog)build()
+  const now=Date.now(),s=settings,alive=now-lastFrame<=2000,breakSeries=now-last>2000
+  last=now
+  const best=new Map(),matches=[]
+  for(const r of routesCache){
+   const a=books.get(r.a)?.q,b=books.get(r.b)?.q
+   if(breakSeries)r.valid=false
+   if(!alive||!a||!b||now-Math.min(a[3],b[3])>s.ttl*1000||!(+a[0]>0&&+a[1]>=+a[0]&&+b[0]>0&&+b[1]>=+b[0])){r.valid=false;continue}
+   observe(r,a,b,now)
+   if((focus&&r.symbol!==focus)||(s.buy&&r.buy!==s.buy)||(s.sell&&r.sell!==s.sell)||r.entry<s.minEntry||r.entry>s.maxEntry||r.exit>s.maxExit)continue
+   if(s.major&&(s.major==='*'?!common.has(r.symbol):r.symbol!==s.major))continue
+   if(s.tokens.length&&!s.tokens.some(t=>r.symbol.toUpperCase().includes(t)))continue
+   if(s.phase==='Сходятся'?!(r.change>0):s.phase==='Расходятся'?!(r.change<0):s.phase&&r.phase!==s.phase)continue
+   matches.push(r)
+   const old=best.get(r.symbol)
+   if(!old||compare(r,old)<0)best.set(r.symbol,r)
+  }
+  const next=all||focus?matches:[...best.values()]
+  if(now>=rankAt){next.sort(compare);ranking=new Map(next.map((r,i)=>[all||focus?r:r.symbol,i]));rankAt=now+1000}
+  else {
+   const rank=r=>ranking.get(all||focus?r:r.symbol)??Infinity
+   next.sort((a,b)=>rank(a)-rank(b))
+  }
+  rows=next
+  put('pairCount',!alive?'Ожидание потока…':!rows.length?'Нет свежих связок по фильтрам':`${focus?focus+' · ':''}Монеты: ${best.size} · Связки: ${matches.length} · Строки: ${rows.length}`)
+  draw()
+ }
+ function draw(){
+  const body=$('pairRows'),fragment=document.createDocumentFragment()
+  if(body.querySelector('button:active'))return
+  const {begin,end,step}=viewport(box,rows.length)
+  function pad(n){if(n){const tr=document.createElement('tr'),td=tr.insertCell();td.colSpan=9;td.style.cssText=`padding:0;border:none;height:${n*step}px`;fragment.append(tr)}}
+  pad(begin)
+  for(const r of rows.slice(begin,end)){
+   const tr=document.createElement('tr')
+   function cell(text,sub,cls=''){
+    const c=tr.insertCell();c.textContent=text;c.className=cls
+    if(sub){const sm=document.createElement('small');sm.textContent=sub;c.append(sm)}return c
+   }
+   const link=document.createElement('button');link.textContent=r.symbol;link.dataset.symbol=r.symbol;link.title='Все направления '+r.symbol
+   cell('').append(link);cell(r.ask,r.buy,'green');cell(r.bid,r.sell,'blue')
+   cell(Number(r.delta.toPrecision(7)).toString());cell(pct(r.entry),null,r.entry>=2.5?'blue':'');cell(pct(r.exit))
+   cell(r.change==null?'—':(r.change>0?'+':'')+r.change.toFixed(3),null,r.change>0?'green':r.change<0?'loss':'')
+   cell(pct(r.initial));cell(r.phase,r.age==null?'':age(r.age),r.open?'green':'dim');labelCells(tr,labels.get('pairRows'));fragment.append(tr)
+  }
+  pad(rows.length-end);body.replaceChildren(fragment)
+ }
+ $('pairRows').onclick=e=>{if(e.target.dataset.symbol){focus=e.target.dataset.symbol;configure(false)}}
+ function redraw(){
+  if(!panel.hidden)draw()
+  else if(mode==='live')renderWindow()
+ }
+ window.addEventListener('scroll',redraw,{passive:true})
+ window.addEventListener('resize',redraw)
+ function display(on){
+  panel.hidden=!on;$('market').hidden=on||mode!=='live';tab.setAttribute('aria-pressed',on);$('live').setAttribute('aria-pressed',!on&&mode==='live')
+  if(on){rankAt=0;refresh()}else{last=0;if(mode==='live'){start=-1;renderWindow()}}
+ }
+ tab.onclick=()=>{if(mode!=='live')switchMode('live');history.replaceState(null,'','#spreads');display(true)}
+ for(const id of tabs)$(id).addEventListener('click',()=>{display(false);history.replaceState(null,'','#'+id)})
+ configure(false)
+ if(initial==='spreads')tab.click()
+ document.addEventListener('visibilitychange',()=>{last=0;refresh()})
+ setInterval(refresh,200)
+})()
+
+}
+boot().catch(err=>{console.error(err);document.getElementById('note').textContent='Ошибка запуска Blood WASM'})
+</script></html>
