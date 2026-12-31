@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blood / Арбитраж</title><link rel="icon" href="data:,">
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blood / Arbitrage</title><link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff2949;--gold:#edff51;--paper:#eef0f6;--low:#9ba3b5;--edge:#292d39;--cyan:#51f3eb}
@@ -55,9 +55,9 @@ article+article{margin-top:18px}.empty{text-align:center;padding:32px;color:var(
 #market th{z-index:1}#books tr:not([hidden]):hover{background:#32121e}
 #pager{padding:0 12px 12px;font-size:13px}#pager a{color:var(--gold)}button:disabled{opacity:.4;cursor:default}#multi{accent-color:var(--red)}
 </style>
-<main><header><canvas id="night" aria-label="BLOOD"></canvas><div class="brand"><strong aria-hidden="true">BLOOD</strong><h1>Арбитражные связки</h1></div></header>
-<div class="row nav"><div class="tabs"><button id="live">LIVE</button><button id="arbitrage">Арбитраж</button><button id="demo" aria-pressed="true">Демо</button><button id="journal" aria-pressed="false">Журнал</button></div><div id="note" role="status">Загрузка…</div><span class="right dim" id="clock"></span></div>
-<div class="row" id="player"><button id="play">▶ Пуск</button><input id="step" type="range" min="1" max="5" value="3" aria-label="Шаг демонстрации"><span id="progress"></span></div>
+<main><header><canvas id="night" aria-label="BLOOD"></canvas><div class="brand"><strong aria-hidden="true">BLOOD</strong><h1>Arbitrage routes</h1></div></header>
+<div class="row nav"><div class="tabs"><button id="live">LIVE</button><button id="arbitrage">Arbitrage</button><button id="demo" aria-pressed="true">Demo</button><button id="journal" aria-pressed="false">Journal</button></div><div id="note" role="status">Loading…</div><span class="right dim" id="clock"></span></div>
+<div class="row" id="player"><button id="play">▶ Play</button><input id="step" type="range" min="1" max="5" value="3" aria-label="Demo step"><span id="progress"></span></div>
 <style>
 #pairs form{padding:12px 16px;gap:10px;align-items:end}
 #pairs label{display:grid;gap:5px;font-size:12px;color:var(--low)}
@@ -99,37 +99,37 @@ html{scrollbar-gutter:stable}
 </style>
 <div id="pairs" hidden>
 <article>
-<div class="row bar"><h2>Межбиржевые спреды</h2><div class="tabs right"><button id="coins">По монетам</button><button id="directions">Все связки</button></div></div>
+<div class="row bar"><h2>Cross-exchange spreads</h2><div class="tabs right"><button id="coins">By coin</button><button id="directions">All routes</button></div></div>
 <form id="criteria" class="row" autocomplete="off">
 <input type="hidden" name="major" value="">
-<label>Монета<input name="ticker" type="search" placeholder="BTC, ETH…" maxlength="120"></label>
-<label>Покупка<select name="buy"><option value="">Все биржи</option></select></label>
-<label>Продажа<select name="sell"><option value="">Все биржи</option></select></label>
-<label>Вход от, %<input type="number" step="any" name="minEntry" placeholder="Любой"></label>
-<label>Вход до, %<input type="number" step="any" name="maxEntry" placeholder="Любой"></label>
-<label>Выход до, %<input type="number" step="any" name="maxExit" placeholder="Любой"></label>
-<label>Свежесть<select name="ttl"><option value="1">1 с</option><option value="3">3 с</option><option value="5" selected>5 с</option><option value="10">10 с</option></select></label>
-<label>Состояние<select name="phase"><option value="">Все</option><option>Сходятся</option><option>Расходятся</option><option>Активна</option><option>Закрыта</option></select></label>
-<label>Сортировка<select name="sort"><option value="entry">Вход ↓</option><option value="change">Схождение ↓</option><option value="exit">Выход ↑</option><option value="symbol">Монета А–Я</option></select></label>
-<button type="reset">Сбросить</button>
+<label>Coin<input name="ticker" type="search" placeholder="BTC, ETH…" maxlength="120"></label>
+<label>Buy<select name="buy"><option value="">All exchanges</option></select></label>
+<label>Sell<select name="sell"><option value="">All exchanges</option></select></label>
+<label>Min entry, %<input type="number" step="any" name="minEntry" placeholder="Any"></label>
+<label>Max entry, %<input type="number" step="any" name="maxEntry" placeholder="Any"></label>
+<label>Max exit, %<input type="number" step="any" name="maxExit" placeholder="Any"></label>
+<label>Max age<select name="ttl"><option value="1">1 s</option><option value="3">3 s</option><option value="5" selected>5 s</option><option value="10">10 s</option></select></label>
+<label>State<select name="phase"><option value="">All</option><option>Converging</option><option>Diverging</option><option>Active</option><option>Closed</option></select></label>
+<label>Sort by<select name="sort"><option value="entry">Entry ↓</option><option value="change">Convergence ↓</option><option value="exit">Exit ↑</option><option value="symbol">Coin A–Z</option></select></label>
+<button type="reset">Reset</button>
 </form>
-<div class="tabs summary" id="majorList" aria-label="Мажоры на пяти биржах"></div>
-<div class="row summary"><span id="pairCount" class="green" role="status"></span><button hidden id="backCoins">← Назад</button><small id="storageNote" class="right">Настройки сохраняются в браузере</small></div>
-<div class="scroll" id="pairScroll"><table><thead><tr><th>Монета</th><th>Покупка · Ask</th><th>Продажа · Bid</th><th>Δ USDT</th><th>Вход</th><th>Выход</th><th title="Уменьшение модуля спреда выхода за 5 секунд">Сход. 5 с, п.п.</th><th>При открытии</th><th>Статус</th></tr></thead><tbody id="pairRows"></tbody></table></div>
+<div class="tabs summary" id="majorList" aria-label="Majors on all five exchanges"></div>
+<div class="row summary"><span id="pairCount" class="green" role="status"></span><button hidden id="backCoins">← Back</button><small id="storageNote" class="right">Settings saved in this browser</small></div>
+<div class="scroll" id="pairScroll"><table><thead><tr><th>Coin</th><th>Buy · Ask</th><th>Sell · Bid</th><th>Δ USDT</th><th>Entry</th><th>Exit</th><th title="Decrease in the absolute exit spread over 5 seconds">5s change, pp</th><th>At open</th><th>Status</th></tr></thead><tbody id="pairRows"></tbody></table></div>
 </article>
-<footer>Нажмите на монету, чтобы увидеть все её направления. Вход = (Bid продажи / Ask покупки − 1) × 100 %. Выход = (Ask продажи / Bid покупки − 1) × 100 %. Схождение — уменьшение абсолютного спреда выхода за 5 с, в процентных пунктах. Плюс означает сближение.<br>Оценка по лучшим ценам, не VWAP на $100 и не прибыль. Без глубины, комиссий и фандинга. Blood WASM отслеживает вход 2,5–100 % в течение 5 с и закрытие при выходе строго ниже 0,5 %. При разрыве данных наблюдение начинается заново.</footer>
+<footer>Select a coin to see all its routes. Entry = (sell venue bid / buy venue ask − 1) × 100%. Exit = (sell venue ask / buy venue bid − 1) × 100%. The 5s change shows how much the absolute exit spread has narrowed in percentage points. Positive values mean prices are converging.<br>Estimates use the best bid and ask, not $100 VWAP or profit. They exclude market depth, fees and funding. Blood WASM tracks entry spreads of 2.5–100% sustained for 5 seconds. A route closes only when the exit spread falls below 0.5%. Tracking restarts after a data gap.</footer>
 </div>
 <div id="market" hidden>
-<article><div class="row bar"><h2>Фьючерсы</h2><input type="search" id="contract" aria-label="Контракт" placeholder="Поиск по тикеру"><label><input id="multi" type="checkbox"> 2+ биржи</label><small class="right">USDⓈ-M · Цены в USDT · <span id="fundingStatus"></span></small></div>
+<article><div class="row bar"><h2>Futures</h2><input type="search" id="contract" aria-label="Contract" placeholder="Search symbols"><label><input id="multi" type="checkbox"> 2+ exchanges</label><small class="right">USDⓈ-M · Prices in USDT · <span id="fundingStatus"></span></small></div>
 <div class="tabs" id="venues"></div>
-<div class="row" id="pager"><span id="pages"></span><small class="right" id="updated"></small><a href="./contracts.csv" download>↓ CSV</a></div><div class="scroll"><table><thead><tr><th>Контракт</th><th>Биржа</th><th class="num">Bid</th><th class="num">Ask</th><th class="num">Разница</th><th class="num">Динамика</th><th class="num">Тик UTC</th><th class="num">Фандинг</th><th class="num">Начисление UTC</th></tr></thead><tbody id="books"></tbody></table></div></article>
-<footer>Ставка может измениться до начисления. Отсчёт по времени каждой биржи. Bid и Ask одной биржи, не межбиржевой арбитраж. График показывает середину между Bid и Ask. ◷ Приглушённая цена старше 5 с или из снимка. Прямое подключение к биржам во вкладке. При закрытии сбор прекращается.</footer>
+<div class="row" id="pager"><span id="pages"></span><small class="right" id="updated"></small><a href="./contracts.csv" download>↓ CSV</a></div><div class="scroll"><table><thead><tr><th>Contract</th><th>Exchange</th><th class="num">Bid</th><th class="num">Ask</th><th class="num">Spread</th><th class="num">Trend</th><th class="num">Tick UTC</th><th class="num">Funding</th><th class="num">Next funding UTC</th></tr></thead><tbody id="books"></tbody></table></div></article>
+<footer>Funding rates can change before settlement. Countdowns use each exchange’s clock. Bid and ask are from the same exchange. The chart shows the midpoint. ◷ Dimmed prices are over 5 seconds old or from a snapshot. This tab connects directly to exchanges. Closing it stops data collection.</footer>
 </div><div id="tracker">
-<section><div class="card"><small>Активные</small><b class="green" id="active">0</b></div><div class="card"><small>Закрытые</small><b id="closed">0</b></div><div class="card"><small>Макс. активный вход</small><b class="blue" id="best">—</b></div><div class="card"><small>События</small><b id="count">0</b></div></section>
-<article><div class="row bar"><h2>Маршруты</h2><button id="only" aria-pressed="false">Только активные</button><input id="search" type="search" placeholder="Тикер или биржа" class="right" aria-label="Поиск"></div>
-<div class="scroll"><table><thead><tr><th>Тикер</th><th>Покупка → Продажа</th><th>Статус</th><th class="num">При открытии</th><th class="num">Вход</th><th class="num">Выход</th><th class="num">Возраст</th></tr></thead><tbody id="routes"></tbody></table><div class="empty" id="empty">Нет подходящих связок</div></div></article>
-<article><div class="row bar"><h2>История связки</h2><span id="focus" class="green"></span><small class="right">Выберите строку в таблице</small></div><div class="scroll"><table><thead><tr><th>Время</th><th>Событие</th><th class="num">Вход</th><th class="num">Выход</th><th class="num">Возраст</th></tr></thead><tbody id="history"></tbody></table></div></article>
-<footer>Демо: VWAP $100 · Журнал: BBO текущей вкладки · Вход от 2,5% в течение 5 с · Закрытие ниже 0,5% · Спред не равен прибыли. Возраст на момент события.</footer></div></main>
+<section><div class="card"><small>Active</small><b class="green" id="active">0</b></div><div class="card"><small>Closed</small><b id="closed">0</b></div><div class="card"><small>Highest active entry</small><b class="blue" id="best">—</b></div><div class="card"><small>Events</small><b id="count">0</b></div></section>
+<article><div class="row bar"><h2>Routes</h2><button id="only" aria-pressed="false">Active only</button><input id="search" type="search" placeholder="Symbol or exchange" class="right" aria-label="Search"></div>
+<div class="scroll"><table><thead><tr><th>Symbol</th><th>Buy → Sell</th><th>Status</th><th class="num">At open</th><th class="num">Entry</th><th class="num">Exit</th><th class="num">Age</th></tr></thead><tbody id="routes"></tbody></table><div class="empty" id="empty">No matching routes</div></div></article>
+<article><div class="row bar"><h2>Route history</h2><span id="focus" class="green"></span><small class="right">Select a row above</small></div><div class="scroll"><table><thead><tr><th>Time</th><th>Event</th><th class="num">Entry</th><th class="num">Exit</th><th class="num">Age</th></tr></thead><tbody id="history"></tbody></table></div></article>
+<footer>Demo: $100 VWAP · Journal: top of book in this tab · Entry threshold: 2.5% for 5 seconds · Close below 0.5% · Spread is not profit. Age is measured at the time of the event.</footer></div></main>
 <script>
 // A bundle of luminous filaments converges on the drop.
 function paint(){
@@ -168,7 +168,7 @@ paint();window.addEventListener('resize',paint)
 
 <script>// DOM, canvas, storage and browser events only. No prices or market rules here.
 const $=id=>document.getElementById(id),put=(id,v)=>{if($(id).textContent!==String(v))$(id).textContent=v}
-const worker=new Worker('./worker.js?v=20e93bd6e08497b3'),form=$('criteria'),store='blood.spreads.v1'
+const worker=new Worker('./worker.js?v=f861ab624376f2b6'),form=$('criteria'),store='blood.spreads.v1'
 const modes={spreads:'arbitrage',live:'live',demo:'demo',journal:'journal'}
 const send=(op,text='',id=0)=>worker.postMessage({op,id,text})
 const pressed=(b,on)=>b.setAttribute('aria-pressed',String(on))
@@ -186,7 +186,7 @@ function viewport(){
 }
 function sync(save=false){
  const values=Object.fromEntries(new FormData(form))
- if(save)try{localStorage.setItem(store,JSON.stringify({...values,all}))}catch{put('storageNote','Хранилище недоступно')}
+ if(save)try{localStorage.setItem(store,JSON.stringify({...values,all}))}catch{put('storageNote','Storage unavailable')}
  for(const b of $('majorList').children)pressed(b,!values.ticker&&values.major===b.value)
  pressed($('coins'),!all&&!focusCoin);pressed($('directions'),all||!!focusCoin);pressed($('only'),only)
  $('backCoins').hidden=!focusCoin
@@ -198,22 +198,25 @@ function navigate(next){
  mode=next;selected='';history.replaceState(null,'','#'+mode)
  for(const [name,id] of Object.entries(modes))pressed($(id),name===mode)
  $('market').hidden=mode!=='live';$('pairs').hidden=mode!=='spreads';$('player').hidden=mode!=='demo';$('tracker').hidden=mode!=='demo'&&mode!=='journal'
- put('clock','');put('note','Загрузка…');sync()
+ put('clock','');put('note','Loading…');sync()
 }
 function wire(majors,venues){
  for(const v of ['',...venues]){
-  button('venues',v||'Все',()=>{venue=v;sync()}).value=v
+  button('venues',v||'All',()=>{venue=v;sync()}).value=v
   if(v)for(const field of [form.elements.buy,form.elements.sell])field.add(new Option(v,v))
  }
- for(const [label,value] of [['Все монеты',''],['Мажоры · '+majors.length,'*'],...majors.map(m=>[m,m+'USDT'])]){
+ for(const [label,value] of [['All coins',''],['Majors · '+majors.length,'*'],...majors.map(m=>[m,m+'USDT'])]){
   button('majorList',label,()=>{form.elements.major.value=value;form.elements.ticker.value='';focusCoin='';sync(true)}).value=value
  }
  try{
   const saved=JSON.parse(localStorage.getItem(store)||'{}');all=saved.all===true
+  // Preserve the phase filter saved by the previous locale.
+  const legacyPhase={"\u0421\u0445\u043e\u0434\u044f\u0442\u0441\u044f": "Converging", "\u0420\u0430\u0441\u0445\u043e\u0434\u044f\u0442\u0441\u044f": "Diverging", "\u0410\u043a\u0442\u0438\u0432\u043d\u0430": "Active", "\u0417\u0430\u043a\u0440\u044b\u0442\u0430": "Closed"}
+  if(Object.hasOwn(legacyPhase,saved.phase))saved.phase=legacyPhase[saved.phase]
   for(const field of form.elements)if(field.name&&typeof saved[field.name]==='string'){
    const old=field.value;field.value=saved[field.name];if(field.selectedIndex===-1)field.value=old
   }
- }catch{put('storageNote','Хранилище недоступно')}
+ }catch{put('storageNote','Storage unavailable')}
  form.oninput=e=>{if(e.target===form.elements.ticker)form.elements.major.value='';focusCoin='';sync(true)}
  form.onsubmit=e=>e.preventDefault()
  form.onreset=()=>{form.elements.major.value='';all=false;focusCoin='';try{localStorage.removeItem(store)}catch{}queueMicrotask(()=>sync())}
@@ -257,20 +260,20 @@ function draw(v){
  if(v.history){
   const h=v.history
   for(const key of ['focus','active','closed','best','count'])put(key,h[key])
-  put('note',mode==='demo'?'Демонстрация · XYZ':'Журнал вкладки · BBO');put('play',v.playing?'Ⅱ Пауза':'▶ Пуск')
+  put('note',mode==='demo'?'Demo · XYZ':'Session journal · BBO');put('play',v.playing?'Ⅱ Pause':'▶ Play')
   $('step').value=v.step;$('step').max=v.steps;put('progress',`${v.step} / ${v.steps}`);$('step').style.setProperty('--fill',100*(v.step-1)/Math.max(1,v.steps-1)+'%')
   $('empty').hidden=!!h.routes.length
   table('routes',h.routes,(tr,row,i)=>{tr.tabIndex=0;tr.onclick=()=>{selected=h.keys[i];sync()};tr.onkeydown=e=>{if(e.key==='Enter')tr.click()};tr.classList.toggle('selected',h.keys[i]===h.selected)})
-  table('history',h.history,(tr,row)=>{if(mode==='journal')tr.cells[0].textContent=new Date(Number(row[0])).toLocaleString('ru-RU')})
+  table('history',h.history,(tr,row)=>{if(mode==='journal')tr.cells[0].textContent=new Date(Number(row[0])).toLocaleString('en-US')})
   return
  }
  if(v.stats.note){
-  put('note',v.stats.note);put('fundingStatus',v.stats.fundingStatus);put('clock',v.total.toLocaleString('ru-RU')+' обновлений')
+  put('note',v.stats.note);put('fundingStatus',v.stats.fundingStatus);put('clock',v.total.toLocaleString('en-US')+' updates')
   for(const b of $('venues').children)if(b.value)b.textContent=v.stats.venues[b.value]
  }
  const live=mode==='live';put(live?'pages':'pairCount',v.summary)
  table(live?'books':'pairRows',v.rows,live?chart:routeRow,v.start,v.count)
 }
-worker.onerror=()=>put('note','Ошибка Blood WASM · обновите страницу')
+worker.onerror=()=>put('note','Blood WASM error · reload the page')
 worker.onmessage=({data})=>{if(data.error)worker.onerror();if(data.majors)wire(data.majors,data.venues);if(data.view&&data.mode===mode)draw(data.view)}
 </script></html>
