@@ -56,8 +56,8 @@ article+article{margin-top:18px}.empty{text-align:center;padding:32px;color:var(
 #pager{padding:0 12px 12px;font-size:13px}#pager a{color:var(--gold)}button:disabled{opacity:.4;cursor:default}#multi{accent-color:var(--red)}
 </style>
 <main><header><canvas id="night" aria-label="BLOOD"></canvas><div class="brand"><strong aria-hidden="true">BLOOD</strong><h1>Arbitrage routes</h1></div></header>
-<div class="row nav"><div class="tabs"><button id="live">LIVE</button><button id="arbitrage">Arbitrage</button><button id="demo" aria-pressed="true">Demo</button><button id="journal" aria-pressed="false">Journal</button></div><div id="note" role="status">Loading…</div><span class="right dim" id="clock"></span></div>
-<div class="row" id="player"><button id="play">▶ Play</button><input id="step" type="range" min="1" max="5" value="3" aria-label="Demo step"><span id="progress"></span></div>
+<div class="row nav"><noscript>Enable JavaScript to load Blood WASM.</noscript><div class="tabs"><button id="live">LIVE</button><button id="arbitrage">Arbitrage</button><button id="demo" aria-pressed="false">Demo</button><button id="journal" aria-pressed="false">Journal</button></div><div id="note" role="status">Loading Blood WASM…</div><button id="retry" hidden>Retry</button><span class="right dim" id="clock"></span></div>
+<div class="row" id="player" hidden><button id="play">▶ Play</button><input id="step" type="range" min="1" max="5" value="3" aria-label="Demo step"><span id="progress"></span></div>
 <style>
 #pairs form{padding:12px 16px;gap:10px;align-items:end}
 #pairs label{display:grid;gap:5px;font-size:12px;color:var(--low)}
@@ -124,7 +124,7 @@ html{scrollbar-gutter:stable}
 <div class="tabs" id="venues"></div>
 <div class="row" id="pager"><span id="pages"></span><small class="right" id="updated"></small><a href="./contracts.csv" download>↓ CSV</a></div><div class="scroll"><table><thead><tr><th>Contract</th><th>Exchange</th><th class="num">Bid</th><th class="num">Ask</th><th class="num">Spread</th><th class="num">Trend</th><th class="num">Tick UTC</th><th class="num">Funding</th><th class="num">Next funding UTC</th></tr></thead><tbody id="books"></tbody></table></div></article>
 <footer>Funding rates can change before settlement. Countdowns use each exchange’s clock. Bid and ask are from the same exchange. The chart shows the midpoint. ◷ Dimmed prices are over 5 seconds old or from a snapshot. This tab connects directly to exchanges. Closing it stops data collection.</footer>
-</div><div id="tracker">
+</div><div id="tracker" hidden>
 <section><div class="card"><small>Active</small><b class="green" id="active">0</b></div><div class="card"><small>Closed</small><b id="closed">0</b></div><div class="card"><small>Highest active entry</small><b class="blue" id="best">—</b></div><div class="card"><small>Events</small><b id="count">0</b></div></section>
 <article><div class="row bar"><h2>Routes</h2><button id="only" aria-pressed="false">Active only</button><input id="search" type="search" placeholder="Symbol or exchange" class="right" aria-label="Search"></div>
 <div class="scroll"><table><thead><tr><th>Symbol</th><th>Buy → Sell</th><th>Status</th><th class="num">At open</th><th class="num">Entry</th><th class="num">Exit</th><th class="num">Age</th></tr></thead><tbody id="routes"></tbody></table><div class="empty" id="empty">No matching routes</div></div></article>
@@ -168,9 +168,10 @@ paint();window.addEventListener('resize',paint)
 
 <script>// DOM, canvas, storage and browser events only. No prices or market rules here.
 const $=id=>document.getElementById(id),put=(id,v)=>{if($(id).textContent!==String(v))$(id).textContent=v}
-const worker=new Worker('./worker.js?v=f861ab624376f2b6'),form=$('criteria'),store='blood.spreads.v1'
+const form=$('criteria'),store='blood.spreads.v1'
 const modes={spreads:'arbitrage',live:'live',demo:'demo',journal:'journal'}
-const send=(op,text='',id=0)=>worker.postMessage({op,id,text})
+let worker,ready=false
+const send=(op,text='',id=0)=>{if(ready)worker.postMessage({op,id,text})}
 const pressed=(b,on)=>b.setAttribute('aria-pressed',String(on))
 let mode='',venue='',selected='',focusCoin='',only=false,all=false,lastViewport=''
 function button(parent,label,click){
@@ -197,8 +198,8 @@ function sync(save=false){
 function navigate(next){
  mode=next;selected='';history.replaceState(null,'','#'+mode)
  for(const [name,id] of Object.entries(modes))pressed($(id),name===mode)
- $('market').hidden=mode!=='live';$('pairs').hidden=mode!=='spreads';$('player').hidden=mode!=='demo';$('tracker').hidden=mode!=='demo'&&mode!=='journal'
- put('clock','');put('note','Loading…');sync()
+ $('market').hidden=!ready||mode!=='live';$('pairs').hidden=!ready||mode!=='spreads';$('player').hidden=!ready||mode!=='demo';$('tracker').hidden=!ready||mode!=='demo'&&mode!=='journal'
+ put('clock','');put('note',ready?'Loading…':'Loading Blood WASM…');sync()
 }
 function wire(majors,venues){
  for(const v of ['',...venues]){
@@ -219,15 +220,14 @@ function wire(majors,venues){
  }catch{put('storageNote','Storage unavailable')}
  form.oninput=e=>{if(e.target===form.elements.ticker)form.elements.major.value='';focusCoin='';sync(true)}
  form.onsubmit=e=>e.preventDefault()
- form.onreset=()=>{form.elements.major.value='';all=false;focusCoin='';try{localStorage.removeItem(store)}catch{}queueMicrotask(()=>sync())}
- for(const [name,id] of Object.entries(modes))$(id).onclick=()=>navigate(name)
+ form.onreset=()=>{form.elements.major.value='';all=false;focusCoin='';try{localStorage.removeItem(store)}catch{}setTimeout(()=>sync(),0)}
  $('coins').onclick=()=>{all=false;focusCoin='';sync(true)};$('directions').onclick=()=>{all=true;focusCoin='';sync(true)}
  $('backCoins').onclick=()=>{focusCoin='';sync()}
  $('pairRows').onclick=e=>{if(e.target.dataset.symbol){focusCoin=e.target.dataset.symbol;$('pairs').scrollIntoView();sync()}}
  $('only').onclick=()=>{only=!only;sync()};$('play').onclick=()=>send('play')
  for(const id of ['contract','multi','search','step'])$(id).oninput=()=>sync()
  for(const event of ['scroll','resize'])window.addEventListener(event,viewport,{passive:true})
- const hash=location.hash.slice(1);navigate(Object.hasOwn(modes,hash)?hash:'spreads')
+ ready=true;clearTimeout(slow);$('retry').hidden=true;navigate(mode)
 }
 function table(id,rows,render,start=0,total=rows.length){
  const body=$(id),head=body.closest('table').querySelector('thead'),fragment=document.createDocumentFragment()
@@ -268,12 +268,32 @@ function draw(v){
   return
  }
  if(v.stats.note){
-  put('note',v.stats.note);put('fundingStatus',v.stats.fundingStatus);put('clock',v.total.toLocaleString('en-US')+' updates')
+  put('note',v.stats.note+' · '+v.feeds);put('fundingStatus',v.stats.fundingStatus);put('clock',v.total.toLocaleString('en-US')+' updates')
   for(const b of $('venues').children)if(b.value)b.textContent=v.stats.venues[b.value]
  }
  const live=mode==='live';put(live?'pages':'pairCount',v.summary)
  table(live?'books':'pairRows',v.rows,live?chart:routeRow,v.start,v.count)
 }
-worker.onerror=()=>put('note','Blood WASM error · reload the page')
-worker.onmessage=({data})=>{if(data.error)worker.onerror();if(data.majors)wire(data.majors,data.venues);if(data.view&&data.mode===mode)draw(data.view)}
+function failed(){
+ ready=false;clearTimeout(slow);worker?.terminate()
+ for(const id of ['market','pairs','player','tracker'])$(id).hidden=true
+ put('clock','')
+ put('note','Could not load Blood WASM or market data. Check your connection.')
+ $('retry').hidden=false
+}
+$('retry').onclick=()=>location.reload()
+for(const [name,id] of Object.entries(modes))$(id).onclick=()=>{if(!ready&&!$('retry').hidden)return; navigate(name)}
+window.addEventListener('hashchange',()=>{const name=location.hash.slice(1);if(Object.hasOwn(modes,name))navigate(name)})
+const hash=location.hash.slice(1)
+navigate(Object.hasOwn(modes,hash)?hash:'spreads')
+const slow=setTimeout(()=>{if(!ready){put('note','Still loading the dashboard…');$('retry').hidden=false}},12000)
+try{
+ worker=new Worker('./worker.js?v=1c2030e1c586511a')
+ worker.onerror=failed
+ worker.onmessage=({data})=>{
+  if(data.error){failed();return}
+  if(data.majors)wire(data.majors,data.venues)
+  if(data.view&&data.mode===mode)draw(data.view)
+ }
+}catch{failed()}
 </script></html>

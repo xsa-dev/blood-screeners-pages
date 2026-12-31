@@ -36,8 +36,16 @@ function execute({id,op,text}){
  }
 }
 async function start(){
- const read=async url=>{const r=await fetch(url);if(!r.ok)throw Error(url);return r}
- const [binary,catalog,demo]=await Promise.all([read('./blood.wasm?v=f861ab624376f2b6').then(r=>r.arrayBuffer()),read('./contracts.json').then(r=>r.text()),read('./demo.json').then(r=>r.text())])
+ async function read(url,kind){
+  for(let i=0;i<2;i++){
+   try{
+    const r=await fetch(url,{signal:AbortSignal.timeout(60000),cache:i?'reload':'default'})
+    if(!r.ok)throw Error(`${url}: ${r.status}`)
+    return await r[kind]()
+   }catch(error){if(i)throw error}
+  }
+ }
+ const [binary,catalog,demo]=await Promise.all([read('./blood.wasm?v=1c2030e1c586511a','arrayBuffer'),read('./contracts.json','text'),read('./demo.json','text').catch(()=>'{}')])
  wasm=(await WebAssembly.instantiate(binary)).instance.exports
  wasm.__wasm_call_ctors?.()
  buffer=wasm.blood_alloc(capacity*2+32,16)>>>0;output=buffer+capacity+32
