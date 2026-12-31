@@ -1,0 +1,44 @@
+name: Publish verified dashboard
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Fetch and verify the pinned Blood module
+        shell: bash
+        run: |
+          set -euo pipefail
+          digest=$(cut -d' ' -f1 blood.wasm.sha256)
+          [[ $digest =~ ^[0-9a-f]{64}$ ]]
+          mkdir site
+          cp .nojekyll index.html worker.js demo.json contracts.csv contracts.json site/
+          curl --retry 3 -fsSL "https://github.com/xsa-dev/blood-screeners-pages/releases/download/wasm-${digest:0:12}/blood.wasm" -o site/blood.wasm
+          (cd site && sha256sum --strict -c ../blood.wasm.sha256)
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
